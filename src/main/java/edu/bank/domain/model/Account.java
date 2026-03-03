@@ -3,6 +3,7 @@ package edu.bank.domain.model;
 import edu.bank.domain.exception.DepositCeilingExceededException;
 import edu.bank.domain.exception.InsufficientFundsException;
 import edu.bank.domain.exception.OverdraftLimitExceededException;
+import edu.bank.domain.model.enums.AccountType;
 
 import java.util.Objects;
 import java.util.Optional;

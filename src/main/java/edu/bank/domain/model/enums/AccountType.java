@@ -1,4 +1,4 @@
-package edu.bank.domain.model;
+package edu.bank.domain.model.enums;
 
 public enum AccountType {
     CURRENT,
