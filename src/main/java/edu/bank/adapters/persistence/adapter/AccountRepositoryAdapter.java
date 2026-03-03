@@ -3,12 +3,13 @@ package edu.bank.adapters.persistence.adapter;
 import edu.bank.adapters.persistence.mapper.AccountEntityMapper;
 import edu.bank.adapters.persistence.repository.AccountJpaRepository;
 import edu.bank.application.port.out.LoadAccountPort;
+import edu.bank.application.port.out.SaveAccountPort;
 import edu.bank.domain.model.Account;
 import edu.bank.domain.model.AccountId;
 
 import java.util.Objects;
 
-public class AccountRepositoryAdapter implements LoadAccountPort {
+public class AccountRepositoryAdapter implements LoadAccountPort, SaveAccountPort {
 
     private final AccountJpaRepository repository;
     private final AccountEntityMapper mapper;
@@ -25,5 +26,10 @@ public class AccountRepositoryAdapter implements LoadAccountPort {
         return repository.findById(accountId.value())
                 .map(mapper::toDomain)
                 .orElseThrow(() -> new IllegalArgumentException("Account not found: " + accountId.value()));
+    }
+
+    @Override
+    public void save(Account account) {
+        throw new UnsupportedOperationException("Not implemented yet");
     }
 }
