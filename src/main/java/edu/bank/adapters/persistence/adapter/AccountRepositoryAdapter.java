@@ -20,7 +20,10 @@ public class AccountRepositoryAdapter implements LoadAccountPort {
 
     @Override
     public Account load(AccountId accountId) {
-        // TODO : add the logic to find the account byId
-        throw new UnsupportedOperationException("Not implemented yet");
+        Objects.requireNonNull(accountId, "accountId must not be null");
+
+        return repository.findById(accountId.value())
+                .map(mapper::toDomain)
+                .orElseThrow(() -> new IllegalArgumentException("Account not found: " + accountId.value()));
     }
 }

@@ -1,6 +1,5 @@
 package edu.bank;
 
-import edu.bank.bootstrap.BankApplication;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 

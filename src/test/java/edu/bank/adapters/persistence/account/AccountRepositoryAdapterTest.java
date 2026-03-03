@@ -1,26 +1,28 @@
 package edu.bank.adapters.persistence.account;
 
-
+import edu.bank.adapters.persistence.adapter.AccountRepositoryAdapter;
 import edu.bank.adapters.persistence.entity.AccountEntity;
 import edu.bank.adapters.persistence.mapper.AccountEntityMapper;
 import edu.bank.adapters.persistence.repository.AccountJpaRepository;
-import edu.bank.adapters.persistence.adapter.AccountRepositoryAdapter;
 import edu.bank.domain.model.AccountId;
+import edu.bank.domain.model.Money;
 import edu.bank.domain.model.enums.AccountType;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-
 
 import java.math.BigDecimal;
 
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
 class AccountRepositoryAdapterTest {
 
+    @Autowired
+    private AccountJpaRepository repository;
+
     @Test
-    void should_load_account_from_repository_adapter(AccountJpaRepository repository) {
-        // Arrange: persist an account row
+    void should_load_account_from_repository_adapter() {
         repository.save(new AccountEntity(
                 "ACC-DB-1",
                 AccountType.CURRENT,
@@ -32,7 +34,9 @@ class AccountRepositoryAdapterTest {
         AccountRepositoryAdapter adapter =
                 new AccountRepositoryAdapter(repository, new AccountEntityMapper());
 
-        assertThatThrownBy(() -> adapter.load(AccountId.of("ACC-DB-1")))
-                .isInstanceOf(UnsupportedOperationException.class);
+        var account = adapter.load(AccountId.of("ACC-DB-1"));
+
+        assertThat(account.type()).isEqualTo(AccountType.CURRENT);
+        assertThat(account.balance()).isEqualTo(Money.of("200.00"));
     }
 }
