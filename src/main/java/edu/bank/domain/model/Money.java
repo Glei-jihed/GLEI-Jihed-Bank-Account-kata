@@ -17,4 +17,8 @@ public record Money(BigDecimal amount) {
         Objects.requireNonNull(other);
         return new Money(this.amount.add(other.amount));
     }
+
+    public boolean isPositive() {
+        return amount.compareTo(BigDecimal.ZERO) > 0;
+    }
 }

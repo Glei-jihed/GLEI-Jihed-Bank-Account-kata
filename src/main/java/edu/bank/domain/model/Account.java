@@ -1,5 +1,7 @@
 package edu.bank.domain.model;
 
+import java.util.Objects;
+
 public final class Account {
 
     private final AccountId id;
@@ -15,6 +17,10 @@ public final class Account {
     }
 
     public void deposit(Money amount) {
+        Objects.requireNonNull(amount, "deposit amount must not be null");
+        if (!amount.isPositive()) {
+            throw new IllegalArgumentException("deposit amount must be positive");
+        }
         balance = balance.add(amount);
     }
 
