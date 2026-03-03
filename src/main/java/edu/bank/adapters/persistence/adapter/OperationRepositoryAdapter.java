@@ -27,6 +27,18 @@ public class OperationRepositoryAdapter implements LoadOperationsPort {
             Instant fromInclusive,
             Instant toInclusive
     ) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        Objects.requireNonNull(accountId, "accountId must not be null");
+        Objects.requireNonNull(fromInclusive, "fromInclusive must not be null");
+        Objects.requireNonNull(toInclusive, "toInclusive must not be null");
+
+        return repository
+                .findByAccountIdAndOccurredAtBetween(
+                        accountId.value(),
+                        fromInclusive,
+                        toInclusive
+                )
+                .stream()
+                .map(mapper::toDomain)
+                .toList();
     }
 }
