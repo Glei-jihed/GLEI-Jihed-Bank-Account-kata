@@ -4,6 +4,7 @@ import edu.bank.testsupport.AccountFixture;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 
 class AccountTest {
 
@@ -14,5 +15,21 @@ class AccountTest {
         account.deposit(Money.of(100));
 
         assertThat(account.balance()).isEqualTo(Money.of(100));
+    }
+
+    @Test
+    void deposit_should_reject_zero_amount() {
+        Account account = AccountFixture.aCurrentAccount();
+
+        assertThatThrownBy(() -> account.deposit(Money.of(0)))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void deposit_should_reject_negative_amount() {
+        Account account = AccountFixture.aCurrentAccount();
+
+        assertThatThrownBy(() -> account.deposit(Money.of(-10)))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 }
