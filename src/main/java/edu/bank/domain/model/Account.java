@@ -1,5 +1,7 @@
 package edu.bank.domain.model;
 
+import edu.bank.domain.exception.InsufficientFundsException;
+
 import java.util.Objects;
 
 public final class Account {
@@ -29,12 +31,16 @@ public final class Account {
         if (!amount.isPositive()) {
             throw new IllegalArgumentException("withdraw amount must be positive");
         }
-        balance = balance.subtract(amount);
-    }
 
+        Money newBalance = balance.subtract(amount);
+        if (newBalance.isNegative()) {
+            throw new InsufficientFundsException();
+        }
+
+        balance = newBalance;
+    }
 
     public Money balance() {
         return balance;
     }
-
 }

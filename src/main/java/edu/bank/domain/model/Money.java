@@ -18,12 +18,16 @@ public record Money(BigDecimal amount) {
         return new Money(this.amount.add(other.amount));
     }
 
+    public Money subtract(Money other) {
+        Objects.requireNonNull(other);
+        return new Money(this.amount.subtract(other.amount));
+    }
+
     public boolean isPositive() {
         return amount.compareTo(BigDecimal.ZERO) > 0;
     }
 
-    public Money subtract(Money other) {
-        Objects.requireNonNull(other);
-        return new Money(this.amount.subtract(other.amount));
+    public boolean isNegative() {
+        return amount.compareTo(BigDecimal.ZERO) < 0;
     }
 }
