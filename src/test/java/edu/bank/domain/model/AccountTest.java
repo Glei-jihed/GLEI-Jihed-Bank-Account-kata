@@ -32,4 +32,14 @@ class AccountTest {
         assertThatThrownBy(() -> account.deposit(Money.of(-10)))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void withdraw_decreases_balance_when_sufficient_funds() {
+        Account account = AccountFixture.aCurrentAccount();
+        account.deposit(Money.of(100));
+
+        account.withDraw(Money.of(40));
+
+        assertThat(account.balance()).isEqualTo(Money.of(60));
+    }
 }

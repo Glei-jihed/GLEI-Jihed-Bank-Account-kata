@@ -24,7 +24,12 @@ public final class Account {
         balance = balance.add(amount);
     }
 
+    public void withDraw(Money amount) {
+        // TODO :i should add the logic to validate the test
+    }
+
     public Money balance() {
         return balance;
     }
+
 }
