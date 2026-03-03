@@ -23,11 +23,20 @@ public record Money(BigDecimal amount) {
         return new Money(this.amount.subtract(other.amount));
     }
 
+    public Money negate() {
+        return new Money(this.amount.negate());
+    }
+
     public boolean isPositive() {
         return amount.compareTo(BigDecimal.ZERO) > 0;
     }
 
     public boolean isNegative() {
         return amount.compareTo(BigDecimal.ZERO) < 0;
+    }
+
+    public boolean isGreaterThan(Money other) {
+        Objects.requireNonNull(other);
+        return this.amount.compareTo(other.amount) > 0;
     }
 }
