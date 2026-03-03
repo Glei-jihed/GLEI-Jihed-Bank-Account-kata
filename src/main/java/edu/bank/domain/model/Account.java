@@ -1,5 +1,6 @@
 package edu.bank.domain.model;
 
+import edu.bank.domain.exception.DepositCeilingExceededException;
 import edu.bank.domain.exception.InsufficientFundsException;
 import edu.bank.domain.exception.OverdraftLimitExceededException;
 
@@ -9,17 +10,27 @@ import java.util.Optional;
 public final class Account {
 
     private final AccountId id;
+    private final AccountType type;
+
     private final Optional<Money> overdraftLimit;
+    private final Optional<Money> depositCeiling;
+
+
     private Money balance;
 
-    private Account(AccountId id, Optional<Money> overdraftLimit) {
-        this.id = id;
-        this.overdraftLimit = overdraftLimit;
+    private Account(AccountId id,
+                    AccountType type,
+                    Optional<Money> overdraftLimit,
+                    Optional<Money> depositCeiling) {
+        this.id = Objects.requireNonNull(id, "id must not be null");
+        this.type = Objects.requireNonNull(type, "type must not be null");
+        this.overdraftLimit = Objects.requireNonNull(overdraftLimit, "overdraftLimit must not be null");
+        this.depositCeiling = Objects.requireNonNull(depositCeiling, "depositCeiling must not be null");
         this.balance = Money.of(0);
     }
 
     public static Account openCurrent(AccountId id) {
-        return new Account(id, Optional.empty());
+        return new Account(id, AccountType.CURRENT, Optional.empty(), Optional.empty());
     }
 
     public static Account openCurrentWithOverdraft(AccountId id, Money overdraftLimit) {
@@ -27,7 +38,15 @@ public final class Account {
         if (!overdraftLimit.isPositive()) {
             throw new IllegalArgumentException("overdraftLimit must be positive");
         }
-        return new Account(id, Optional.of(overdraftLimit));
+        return new Account(id, AccountType.CURRENT, Optional.of(overdraftLimit), Optional.empty());
+    }
+
+    public static Account openSavings(AccountId id, Money depositCeiling) {
+        Objects.requireNonNull(depositCeiling, "depositCeiling must not be null");
+        if (!depositCeiling.isPositive()) {
+            throw new IllegalArgumentException("depositCeiling must be positive");
+        }
+        return new Account(id, AccountType.SAVINGS, Optional.empty(), Optional.of(depositCeiling));
     }
 
     public void deposit(Money amount) {
@@ -35,12 +54,17 @@ public final class Account {
         if (!amount.isPositive()) {
             throw new IllegalArgumentException("deposit amount must be positive");
         }
-        balance = balance.add(amount);
-    }
 
-    public static Account openSavings(AccountId id, Money depositCeiling) {
-        // TODO : i should implement the logic to validate the tests
-        return new Account(id, Optional.empty());
+        Money newBalance = balance.add(amount);
+
+        if (type == AccountType.SAVINGS) {
+            Money ceiling = depositCeiling.orElseThrow();
+            if (newBalance.isGreaterThan(ceiling)) {
+                throw new DepositCeilingExceededException();
+            }
+        }
+
+        balance = newBalance;
     }
 
     public void withdraw(Money amount) {
@@ -50,9 +74,14 @@ public final class Account {
         }
 
         Money newBalance = balance.subtract(amount);
+
         if (!newBalance.isNegative()) {
             balance = newBalance;
             return;
+        }
+
+        if (type == AccountType.SAVINGS) {
+            throw new InsufficientFundsException();
         }
 
         Money allowedMinBalance = overdraftLimit
@@ -68,5 +97,9 @@ public final class Account {
 
     public Money balance() {
         return balance;
+    }
+
+    public AccountType type() {
+        return type;
     }
 }
