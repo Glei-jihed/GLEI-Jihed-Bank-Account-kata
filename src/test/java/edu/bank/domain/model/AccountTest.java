@@ -52,4 +52,14 @@ class AccountTest {
         assertThatThrownBy(() -> account.withDraw(Money.of(60)))
                 .isInstanceOf(InsufficientFundsException.class);
     }
+
+    @Test
+    void withdraw_should_allow_negative_balance_within_overdraft_limit() {
+        Account account = Account.openCurrentWithOverdraft(AccountId.of("ACC-OD-1"), Money.of(100));
+        account.deposit(Money.of(50));
+
+        account.withDraw(Money.of(120));
+
+        assertThat(account.balance()).isEqualTo(Money.of(-70));
+    }
 }

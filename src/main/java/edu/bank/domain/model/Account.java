@@ -27,6 +27,8 @@ public final class Account {
     }
 
     public void withDraw(Money amount) {
+
+        // TODO i should edit this logic to implement the overdraft limit logic
         Objects.requireNonNull(amount, "withdraw amount must not be null");
         if (!amount.isPositive()) {
             throw new IllegalArgumentException("withdraw amount must be positive");
@@ -38,6 +40,10 @@ public final class Account {
         }
 
         balance = newBalance;
+    }
+
+    public static Account openCurrentWithOverdraft(AccountId id, Money overdraftLimit) {
+        return new Account(id);
     }
 
     public Money balance() {
