@@ -54,4 +54,40 @@ class GenerateMonthlyStatementServiceTest {
                 .extracting(o -> o.occurredAt())
                 .containsExactly(withinMonth1, withinMonth2);
     }
+
+    @Test
+    void should_request_operations_using_rolling_30_day_window() {
+        Instant now = Instant.parse("2026-03-03T10:00:00Z");
+        ClockPort clock = () -> now;
+
+        AccountId accountId = AccountId.of("ACC-WINDOW-1");
+        Account account = Account.openCurrent(accountId);
+
+        LoadAccountPort loadAccountPort = id -> account;
+
+        // Fake capturing arguments
+        class CapturingLoadOperationsPort implements LoadOperationsPort {
+
+            Instant capturedFrom;
+            Instant capturedTo;
+
+            @Override
+            public List<Operation> loadForAccountBetween(AccountId id, Instant fromInclusive, Instant toInclusive) {
+                this.capturedFrom = fromInclusive;
+                this.capturedTo = toInclusive;
+                return List.of();
+            }
+        }
+
+        CapturingLoadOperationsPort capturingPort = new CapturingLoadOperationsPort();
+
+        GenerateMonthlyStatementService service =
+                new GenerateMonthlyStatementService(loadAccountPort, capturingPort, clock);
+
+        service.generate(accountId);
+
+        assertThat(capturingPort.capturedTo).isEqualTo(now);
+        assertThat(capturingPort.capturedFrom)
+                .isEqualTo(now.minus(30, ChronoUnit.DAYS));
+    }
 }
