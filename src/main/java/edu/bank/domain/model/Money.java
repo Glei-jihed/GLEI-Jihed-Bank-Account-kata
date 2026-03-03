@@ -1,16 +1,22 @@
 package edu.bank.domain.model;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Objects;
 
 public record Money(BigDecimal amount) {
 
     public Money {
-        Objects.requireNonNull(amount);
+        Objects.requireNonNull(amount, "amount must not be null");
+        amount = amount.setScale(2, RoundingMode.UNNECESSARY);
     }
 
     public static Money of(long amount) {
-        return new Money(BigDecimal.valueOf(amount));
+        return new Money(BigDecimal.valueOf(amount).setScale(2));
+    }
+
+    public static Money of(String amount) {
+        return new Money(new BigDecimal(amount));
     }
 
     public Money add(Money other) {

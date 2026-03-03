@@ -1,7 +1,8 @@
 package edu.bank.domain.model;
 
 import edu.bank.domain.exception.InsufficientFundsException;
-import edu.bank.testsupport.AccountFixture;
+import edu.bank.domain.exception.OverdraftLimitExceededException;
+import edu.bank.domain.model.testsupport.AccountFixture;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -39,7 +40,7 @@ class AccountTest {
         Account account = AccountFixture.aCurrentAccount();
         account.deposit(Money.of(100));
 
-        account.withDraw(Money.of(40));
+        account.withdraw(Money.of(40));
 
         assertThat(account.balance()).isEqualTo(Money.of(60));
     }
@@ -49,7 +50,7 @@ class AccountTest {
         Account account = AccountFixture.aCurrentAccount();
         account.deposit(Money.of(50));
 
-        assertThatThrownBy(() -> account.withDraw(Money.of(60)))
+        assertThatThrownBy(() -> account.withdraw(Money.of(60)))
                 .isInstanceOf(InsufficientFundsException.class);
     }
 
@@ -58,8 +59,17 @@ class AccountTest {
         Account account = Account.openCurrentWithOverdraft(AccountId.of("ACC-OD-1"), Money.of(100));
         account.deposit(Money.of(50));
 
-        account.withDraw(Money.of(120));
+        account.withdraw(Money.of(120));
 
         assertThat(account.balance()).isEqualTo(Money.of(-70));
+    }
+
+    @Test
+    void withdraw_should_reject_when_overdraft_limit_exceeded() {
+        Account account = Account.openCurrentWithOverdraft(AccountId.of("ACC-OD-2"), Money.of(100));
+        account.deposit(Money.of(50));
+
+        assertThatThrownBy(() -> account.withdraw(Money.of(200)))
+                .isInstanceOf(OverdraftLimitExceededException.class);
     }
 }

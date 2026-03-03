@@ -1,4 +1,4 @@
-package edu.bank.testsupport;
+package edu.bank.domain.model.testsupport;
 
 import edu.bank.domain.model.Account;
 import edu.bank.domain.model.AccountId;

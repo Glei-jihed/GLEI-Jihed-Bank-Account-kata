@@ -38,7 +38,7 @@ public final class Account {
         balance = balance.add(amount);
     }
 
-    public void withDraw(Money amount) {
+    public void withdraw(Money amount) {
         Objects.requireNonNull(amount, "withdraw amount must not be null");
         if (!amount.isPositive()) {
             throw new IllegalArgumentException("withdraw amount must be positive");
