@@ -1,0 +1,15 @@
+package edu.bank.domain.model;
+
+import java.math.BigDecimal;
+import java.util.Objects;
+
+public record Money(BigDecimal amount) {
+
+    public Money {
+        Objects.requireNonNull(amount);
+    }
+
+    public static Money of(long amount) {
+        return new Money(BigDecimal.valueOf(amount));
+    }
+}
