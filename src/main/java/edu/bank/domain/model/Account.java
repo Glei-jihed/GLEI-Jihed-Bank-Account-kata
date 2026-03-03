@@ -38,6 +38,11 @@ public final class Account {
         balance = balance.add(amount);
     }
 
+    public static Account openSavings(AccountId id, Money depositCeiling) {
+        // TODO : i should implement the logic to validate the tests
+        return new Account(id, Optional.empty());
+    }
+
     public void withdraw(Money amount) {
         Objects.requireNonNull(amount, "withdraw amount must not be null");
         if (!amount.isPositive()) {

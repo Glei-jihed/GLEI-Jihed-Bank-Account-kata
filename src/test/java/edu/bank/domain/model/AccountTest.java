@@ -1,5 +1,6 @@
 package edu.bank.domain.model;
 
+import edu.bank.domain.exception.DepositCeilingExceededException;
 import edu.bank.domain.exception.InsufficientFundsException;
 import edu.bank.domain.exception.OverdraftLimitExceededException;
 import edu.bank.domain.model.testsupport.AccountFixture;
@@ -71,5 +72,23 @@ class AccountTest {
 
         assertThatThrownBy(() -> account.withdraw(Money.of(200)))
                 .isInstanceOf(OverdraftLimitExceededException.class);
+    }
+
+    @Test
+    void savings_account_should_reject_deposit_exceeding_ceiling() {
+        Account savings = Account.openSavings(AccountId.of("SAV-1"), Money.of(100)); // ceiling = 100.00
+        savings.deposit(Money.of(80));
+
+        assertThatThrownBy(() -> savings.deposit(Money.of(30)))
+                .isInstanceOf(DepositCeilingExceededException.class);
+    }
+
+    @Test
+    void savings_account_should_reject_withdrawal_leading_to_negative_balance() {
+        Account savings = Account.openSavings(AccountId.of("SAV-2"), Money.of(100));
+        savings.deposit(Money.of(50));
+
+        assertThatThrownBy(() -> savings.withdraw(Money.of(60)))
+                .isInstanceOf(InsufficientFundsException.class);
     }
 }
