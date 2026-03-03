@@ -32,6 +32,7 @@ public final class Account {
         balance = balance.subtract(amount);
     }
 
+
     public Money balance() {
         return balance;
     }

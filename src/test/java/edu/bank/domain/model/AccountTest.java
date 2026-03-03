@@ -1,5 +1,6 @@
 package edu.bank.domain.model;
 
+import edu.bank.domain.exception.InsufficientFundsException;
 import edu.bank.testsupport.AccountFixture;
 import org.junit.jupiter.api.Test;
 
@@ -41,5 +42,14 @@ class AccountTest {
         account.withDraw(Money.of(40));
 
         assertThat(account.balance()).isEqualTo(Money.of(60));
+    }
+
+    @Test
+    void withdraw_should_reject_when_insufficient_funds() {
+        Account account = AccountFixture.aCurrentAccount();
+        account.deposit(Money.of(50));
+
+        assertThatThrownBy(() -> account.withDraw(Money.of(60)))
+                .isInstanceOf(InsufficientFundsException.class);
     }
 }
