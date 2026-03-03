@@ -25,7 +25,11 @@ public final class Account {
     }
 
     public void withDraw(Money amount) {
-        // TODO :i should add the logic to validate the test
+        Objects.requireNonNull(amount, "withdraw amount must not be null");
+        if (!amount.isPositive()) {
+            throw new IllegalArgumentException("withdraw amount must be positive");
+        }
+        balance = balance.subtract(amount);
     }
 
     public Money balance() {

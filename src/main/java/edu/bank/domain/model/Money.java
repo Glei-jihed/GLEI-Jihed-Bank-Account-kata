@@ -21,4 +21,9 @@ public record Money(BigDecimal amount) {
     public boolean isPositive() {
         return amount.compareTo(BigDecimal.ZERO) > 0;
     }
+
+    public Money subtract(Money other) {
+        Objects.requireNonNull(other);
+        return new Money(this.amount.subtract(other.amount));
+    }
 }
