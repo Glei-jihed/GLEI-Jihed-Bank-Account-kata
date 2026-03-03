@@ -15,7 +15,7 @@ public final class Account {
     }
 
     public void deposit(Money amount) {
-        // TODO : add the logic here
+        balance = balance.add(amount);
     }
 
     public Money balance() {

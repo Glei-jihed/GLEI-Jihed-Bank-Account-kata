@@ -12,4 +12,9 @@ public record Money(BigDecimal amount) {
     public static Money of(long amount) {
         return new Money(BigDecimal.valueOf(amount));
     }
+
+    public Money add(Money other) {
+        Objects.requireNonNull(other);
+        return new Money(this.amount.add(other.amount));
+    }
 }
