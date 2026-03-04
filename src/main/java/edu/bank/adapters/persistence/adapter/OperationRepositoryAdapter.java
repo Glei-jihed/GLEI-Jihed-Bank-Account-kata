@@ -45,6 +45,9 @@ public class OperationRepositoryAdapter implements LoadOperationsPort, SaveOpera
 
     @Override
     public void save(AccountId accountId, Operation operation) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        Objects.requireNonNull(accountId, "accountId must not be null");
+        Objects.requireNonNull(operation, "operation must not be null");
+
+        repository.save(mapper.toEntity(accountId, operation));
     }
 }
