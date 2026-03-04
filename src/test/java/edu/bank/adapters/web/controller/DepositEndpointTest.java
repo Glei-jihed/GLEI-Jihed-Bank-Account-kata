@@ -1,6 +1,7 @@
 package edu.bank.adapters.web.controller;
 
 import edu.bank.application.port.in.DepositMoneyUseCase;
+import edu.bank.application.port.in.GenerateMonthlyStatementQuery;
 import edu.bank.application.port.in.WithdrawMoneyUseCase;
 import edu.bank.domain.model.AccountId;
 import edu.bank.domain.model.Money;
@@ -25,7 +26,10 @@ class DepositEndpointTest {
     DepositMoneyUseCase depositUseCase;
 
     @MockitoBean
-    WithdrawMoneyUseCase withdrawUseCase; // IMPORTANT
+    WithdrawMoneyUseCase withdrawUseCase;
+
+    @MockitoBean
+    GenerateMonthlyStatementQuery statementQuery;
 
     @Test
     void should_deposit_money() throws Exception {

@@ -1,7 +1,10 @@
 package edu.bank.adapters.web.controller;
 
 import edu.bank.adapters.web.dto.MoneyRequest;
+import edu.bank.adapters.web.dto.MonthlyStatementResponse;
+import edu.bank.adapters.web.mapper.StatementResponseMapper;
 import edu.bank.application.port.in.DepositMoneyUseCase;
+import edu.bank.application.port.in.GenerateMonthlyStatementQuery;
 import edu.bank.application.port.in.WithdrawMoneyUseCase;
 import edu.bank.domain.model.AccountId;
 import edu.bank.domain.model.Money;
@@ -14,13 +17,18 @@ public class AccountController {
 
     private final DepositMoneyUseCase depositMoneyUseCase;
     private final WithdrawMoneyUseCase withdrawMoneyUseCase;
+    private final GenerateMonthlyStatementQuery statementQuery;
+
+    private final StatementResponseMapper statementMapper = new StatementResponseMapper();
 
     public AccountController(
             DepositMoneyUseCase depositMoneyUseCase,
-            WithdrawMoneyUseCase withdrawMoneyUseCase
+            WithdrawMoneyUseCase withdrawMoneyUseCase,
+            GenerateMonthlyStatementQuery statementQuery
     ) {
         this.depositMoneyUseCase = depositMoneyUseCase;
         this.withdrawMoneyUseCase = withdrawMoneyUseCase;
+        this.statementQuery = statementQuery;
     }
 
     @PostMapping("/{accountId}/deposits")
@@ -45,5 +53,11 @@ public class AccountController {
                 Money.of(request.amount().toPlainString())
         );
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/{accountId}/statement")
+    public ResponseEntity<MonthlyStatementResponse> statement(@PathVariable String accountId) {
+        var statement = statementQuery.generate(AccountId.of(accountId));
+        return ResponseEntity.ok(statementMapper.toResponse(accountId, statement));
     }
 }
