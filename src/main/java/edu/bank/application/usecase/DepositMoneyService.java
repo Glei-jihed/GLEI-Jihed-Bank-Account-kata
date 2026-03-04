@@ -5,6 +5,7 @@ import edu.bank.application.port.out.ClockPort;
 import edu.bank.application.port.out.LoadAccountPort;
 import edu.bank.application.port.out.SaveAccountPort;
 import edu.bank.application.port.out.SaveOperationPort;
+import edu.bank.domain.model.Account;
 import edu.bank.domain.model.AccountId;
 import edu.bank.domain.model.Money;
 
@@ -31,6 +32,22 @@ public final class DepositMoneyService implements DepositMoneyUseCase {
 
     @Override
     public void deposit(AccountId accountId, Money amount) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        Objects.requireNonNull(accountId, "accountId must not be null");
+        Objects.requireNonNull(amount, "amount must not be null");
+
+        Account account = loadAccountPort.load(accountId);
+
+        account.deposit(amount);
+
+        saveAccountPort.save(account);
+
+        saveOperationPort.save(
+                accountId,
+                new edu.bank.domain.model.Operation(
+                        clockPort.now(),
+                        edu.bank.domain.model.enums.OperationType.DEPOSIT,
+                        amount
+                )
+        );
     }
 }
