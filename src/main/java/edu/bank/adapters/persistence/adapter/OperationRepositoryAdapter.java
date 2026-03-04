@@ -3,6 +3,7 @@ package edu.bank.adapters.persistence.adapter;
 import edu.bank.adapters.persistence.mapper.OperationEntityMapper;
 import edu.bank.adapters.persistence.repository.OperationJpaRepository;
 import edu.bank.application.port.out.LoadOperationsPort;
+import edu.bank.application.port.out.SaveOperationPort;
 import edu.bank.domain.model.AccountId;
 import edu.bank.domain.model.Operation;
 
@@ -10,7 +11,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 
-public class OperationRepositoryAdapter implements LoadOperationsPort {
+public class OperationRepositoryAdapter implements LoadOperationsPort, SaveOperationPort {
 
     private final OperationJpaRepository repository;
     private final OperationEntityMapper mapper;
@@ -40,5 +41,10 @@ public class OperationRepositoryAdapter implements LoadOperationsPort {
                 .stream()
                 .map(mapper::toDomain)
                 .toList();
+    }
+
+    @Override
+    public void save(AccountId accountId, Operation operation) {
+        throw new UnsupportedOperationException("Not implemented yet");
     }
 }
