@@ -11,10 +11,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 
-
 import java.math.BigDecimal;
 
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
 class AccountRepositoryAdapterSaveTest {
@@ -38,7 +37,9 @@ class AccountRepositoryAdapterSaveTest {
         var account = adapter.load(AccountId.of("ACC-SAVE-1"));
         account.deposit(Money.of(50));
 
-        assertThatThrownBy(() -> adapter.save(account))
-                .isInstanceOf(UnsupportedOperationException.class);
+        adapter.save(account);
+
+        var reloaded = repository.findById("ACC-SAVE-1").orElseThrow();
+        assertThat(reloaded.getBalance()).isEqualByComparingTo(new BigDecimal("50.00"));
     }
 }

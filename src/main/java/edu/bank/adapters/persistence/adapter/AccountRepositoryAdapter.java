@@ -30,6 +30,7 @@ public class AccountRepositoryAdapter implements LoadAccountPort, SaveAccountPor
 
     @Override
     public void save(Account account) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        Objects.requireNonNull(account, "account must not be null");
+        repository.save(mapper.toEntity(account));
     }
 }
