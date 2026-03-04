@@ -1,5 +1,6 @@
 package edu.bank.adapters.web.handler;
 
+import edu.bank.domain.exception.AccountNotFoundException;
 import edu.bank.domain.exception.DepositCeilingExceededException;
 import edu.bank.domain.exception.InsufficientFundsException;
 import edu.bank.domain.exception.OverdraftLimitExceededException;
@@ -26,6 +27,12 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(new ErrorResponse("VALIDATION_ERROR", message, Instant.now()));
+    }
+
+    @ExceptionHandler(AccountNotFoundException.class)
+    ResponseEntity<ErrorResponse> handleAccountNotFound(AccountNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse("ACCOUNT_NOT_FOUND", ex.getMessage(), Instant.now()));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

@@ -4,6 +4,7 @@ import edu.bank.adapters.persistence.mapper.AccountEntityMapper;
 import edu.bank.adapters.persistence.repository.AccountJpaRepository;
 import edu.bank.application.port.out.LoadAccountPort;
 import edu.bank.application.port.out.SaveAccountPort;
+import edu.bank.domain.exception.AccountNotFoundException;
 import edu.bank.domain.model.Account;
 import edu.bank.domain.model.AccountId;
 
@@ -15,8 +16,8 @@ public class AccountRepositoryAdapter implements LoadAccountPort, SaveAccountPor
     private final AccountEntityMapper mapper;
 
     public AccountRepositoryAdapter(AccountJpaRepository repository, AccountEntityMapper mapper) {
-        this.repository = Objects.requireNonNull(repository);
-        this.mapper = Objects.requireNonNull(mapper);
+        this.repository = Objects.requireNonNull(repository, "repository must not be null");
+        this.mapper = Objects.requireNonNull(mapper, "mapper must not be null");
     }
 
     @Override
@@ -25,7 +26,7 @@ public class AccountRepositoryAdapter implements LoadAccountPort, SaveAccountPor
 
         return repository.findById(accountId.value())
                 .map(mapper::toDomain)
-                .orElseThrow(() -> new IllegalArgumentException("Account not found: " + accountId.value()));
+                .orElseThrow(() -> new AccountNotFoundException(accountId.value()));
     }
 
     @Override
