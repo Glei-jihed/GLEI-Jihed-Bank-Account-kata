@@ -8,6 +8,8 @@ import edu.bank.application.port.out.SaveOperationPort;
 import edu.bank.domain.model.Account;
 import edu.bank.domain.model.AccountId;
 import edu.bank.domain.model.Money;
+import edu.bank.domain.model.Operation;
+import edu.bank.domain.model.enums.OperationType;
 
 import java.util.Objects;
 
@@ -38,16 +40,13 @@ public final class DepositMoneyService implements DepositMoneyUseCase {
         Account account = loadAccountPort.load(accountId);
 
         account.deposit(amount);
-
         saveAccountPort.save(account);
 
-        saveOperationPort.save(
-                accountId,
-                new edu.bank.domain.model.Operation(
-                        clockPort.now(),
-                        edu.bank.domain.model.enums.OperationType.DEPOSIT,
-                        amount
-                )
+        Operation operation = new Operation(
+                clockPort.now(),
+                OperationType.DEPOSIT,
+                amount
         );
+        saveOperationPort.save(accountId, operation);
     }
 }
