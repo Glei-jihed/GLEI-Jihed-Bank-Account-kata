@@ -30,13 +30,11 @@ class ValidationErrorResponseTest {
 
     @Test
     void should_return_structured_error_when_amount_missing() throws Exception {
-
         mockMvc.perform(post("/accounts/ACC-1/deposits")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                        {}
-                        """))
+                        .content("{}"))
                 .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
                 .andExpect(jsonPath("$.message").exists())
                 .andExpect(jsonPath("$.timestamp").exists());
