@@ -1,6 +1,7 @@
 package edu.bank.adapters.web.controller;
 
 import edu.bank.application.port.in.DepositMoneyUseCase;
+import edu.bank.application.port.in.WithdrawMoneyUseCase;
 import edu.bank.domain.model.AccountId;
 import edu.bank.domain.model.Money;
 import org.junit.jupiter.api.Test;
@@ -22,6 +23,9 @@ class DepositEndpointTest {
 
     @MockitoBean
     DepositMoneyUseCase depositUseCase;
+
+    @MockitoBean
+    WithdrawMoneyUseCase withdrawUseCase; // IMPORTANT
 
     @Test
     void should_deposit_money() throws Exception {

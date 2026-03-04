@@ -1,5 +1,6 @@
 package edu.bank.adapters.web.controller;
 
+import edu.bank.application.port.in.DepositMoneyUseCase;
 import edu.bank.application.port.in.WithdrawMoneyUseCase;
 import edu.bank.domain.model.AccountId;
 import edu.bank.domain.model.Money;
@@ -21,20 +22,24 @@ class WithdrawEndpointTest {
     MockMvc mockMvc;
 
     @MockitoBean
+    DepositMoneyUseCase depositUseCase;
+
+    @MockitoBean
     WithdrawMoneyUseCase withdrawUseCase;
 
     @Test
     void should_withdraw_money() throws Exception {
+
         mockMvc.perform(post("/accounts/ACC-1/withdrawals")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "amount": 40.00
+                                  "amount": 50.00
                                 }
                                 """))
                 .andExpect(status().isOk());
 
         verify(withdrawUseCase)
-                .withdraw(AccountId.of("ACC-1"), Money.of("40.00"));
+                .withdraw(AccountId.of("ACC-1"), Money.of("50.00"));
     }
 }
